@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MeowBlast 🐾</title>
+    <!-- Tailwind CSS для адаптивности и удобства, хотя большая часть стилей кастомная -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --bg: #0b1425;
+            --panel: #101b33;
+            --text: #e8f0ff;
+            --accent: #ff99aa; /* Розовый акцент */
+            --btn-bg: rgba(255, 255, 255, 0.08);
+            --btn-hover: rgba(255, 255, 255, 0.2);
+            --input-bg: rgba(255,255,255,0.08);
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            font-family: 'Poppins', 'Segoe UI', Roboto, Arial, sans-serif;
+            color: var(--text);
+            overflow: hidden;
+            transition: background-color 0.4s ease;
+
+            /* ВОССТАНОВЛЕННЫЙ ФОН: Используется градиент + ваша картинка (если она есть) */
+            background:
+                linear-gradient(rgba(14, 24, 43, 0.35), rgba(7, 17, 31, 0.65)),
+                url('fonn.jpeg') no-repeat center center fixed; 
+            background-size: cover;
+        }
+        
+        /* Стили контейнера для профиля/настроек */
+        .menu h2 {
+            font-size: clamp(24px, 6vw, 36px);
+            margin-bottom: 25px;
+            color: var(--accent);
+        }
+
+        #game {
+            /* ПРОЗРАЧНОСТЬ ИГРОВОГО ПОЛЯ */
+            background: rgba(16, 27, 51, 0.5); 
+            backdrop-filter: blur(5px); 
+            border-radius: 14px;
+            box-shadow:
+                0 4px 15px rgba(0, 0, 0, 0.4),
+                0 18px 60px rgba(0, 0, 0, 0.8);
+            touch-action: none; 
+        }
+
+        .menu {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            /* ФОН МЕНЮ С ПРОЗРАЧНОСТЬЮ И РАЗМЫТИЕМ */
+            background: radial-gradient(circle at center, rgba(7, 17, 31, 0.95), rgba(3, 10, 20, 0.98));
+            backdrop-filter: blur(8px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            padding: 20px;
+        }
+
+        .menu.visible {
+            opacity: 1;
+            pointer-events: all;
+            transform: translateY(0);
+        }
+
+        .menu.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(40px);
+        }
+
+        .menu h1 {
+            font-size: clamp(30px, 8vw, 46px);
+            color: var(--accent);
+            text-shadow: 0 0 25px rgba(255, 153, 170, 0.8);
+            margin-bottom: 10px;
+        }
+
+        .menu-sub {
+            color: #b8c6e0;
+            font-size: clamp(14px, 4vw, 17px);
+            margin-bottom: 30px;
+            text-align: center;
+            max-width: 300px;
+        }
+
+        .menu-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            justify-content: center;
+            width: clamp(180px, 50vw, 250px);
+            margin-top: 10px;
+        }
+
+        /* Кнопки */
+        .btn {
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 10px;
+            background: var(--btn-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+            backdrop-filter: blur(6px);
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: var(--btn-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn.accent {
+            background: var(--accent);
+            color: var(--bg);
+            font-weight: 700;
+            border: none;
+            box-shadow: 0 4px 15px rgba(255, 153, 170, 0.4);
+        }
+
+        .btn.accent:hover {
+            background: #ffc9d4;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 189, 202, 0.6);
+        }
+
+        /* Игровой контейнер */
+        #gameContainer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            min-height: 100vh;
+            justify-content: center;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .topBar {
+            font-size: clamp(20px, 5vw, 28px);
+            color: #fff;
+            font-weight: 700;
+            text-shadow: 0 0 15px rgba(255, 153, 170, 0.6);
+            z-index: 10;
+        }
+
+        .bottomBar {
+            margin-top: 10px;
+            z-index: 10;
+        }
+        
+        /* Профиль и Настройки */
+        .input {
+            background: var(--input-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #fff;
+            margin: 12px 0;
+            text-align: center;
+            font-size: 15px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .toggle {
+            font-size: 16px;
+            color: #c8d6f3;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 300px;
+            justify-content: space-between;
+        }
+        
+        /* Кнопки в игре */
+        .ingame-controls {
+            position: absolute;
+            top: 10px; 
+            right: 10px;
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .ingame-menu-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text);
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            backdrop-filter: blur(4px);
+        }
+
+        .ingame-menu-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        /* Дополнительные стили для настроек и профиля */
+        .setting {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--btn-bg, rgba(255,255,255,0.08));
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+            color: var(--text);
+        }
+        
+        .settings-group, .profile-group {
+            width: 100%; 
+            max-width: 350px; 
+            margin-bottom: 20px;
+        }
+
+        /* Стилизация ползунка (громкость) */
+        input[type=range] {
+            width: 120px;
+            cursor: pointer;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            margin-top: -5px; 
+            box-shadow: 0 0 5px var(--accent);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }
+
+        /* Стилизация select (выпадающего списка) */
+        select {
+            background: var(--btn-bg);
+            color: var(--text);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 14px;
+            cursor: pointer;
+            appearance: none;
+            transition: all 0.2s ease;
+            min-width: 100px;
+        }
+
+        /* Стили для списка достижений */
+        #achievList li {
+            background: var(--btn-bg);
+            padding: 8px 15px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            border-left: 4px solid var(--accent);
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="mainMenu" class="menu hidden visible">
+        <h1>🐾 MeowBlast</h1>
+        <p class="menu-sub">Кликай на 3+ одинаклвые блоки и набери максимум очков!</p>
+        <div class="menu-btns">
+            <button id="playBtn" class="btn accent">Играть</button>
+            <button id="profileBtn" class="btn">Профиль</button>
+            <button id="settingsBtn" class="btn">Настройки</button>
+        </div>
+    </div>
+
+    <!-- Обновленное меню профиля с вводом имени и достижениями -->
+    <div id="profileMenu" class="menu hidden">
+        <h2>👤 Профиль</h2>
+        <div class="profile-group">
+            <p>Имя: <span id="playerName">Игрок</span></p>
+            <p><strong>Лучший рекорд:</strong> <span id="bestScore">0</span></p>
+            
+            <div style="display: flex; gap: 10px; align-items: center; justify-content: center; margin: 20px 0;">
+                <input id="nameInput" type="text" placeholder="Изменить имя" class="input" style="margin: 0; flex-grow: 1;" />
+                <button id="saveNameBtn" class="btn accent" style="flex-shrink: 0; padding: 8px 15px;">Сохранить</button>
+            </div>
+
+            <p style="margin-top: 10px; text-align: left;"><strong>Достижения:</strong></p>
+            <ul id="achievList" style="list-style-type: none; padding: 0; text-align: left;">
+                <!-- Достижения будут добавлены JavaScript -->
+            </ul>
+        </div>
+        <button class="btn backBtn">Назад</button>
+    </div>
+
+    <!-- Обновленное меню настроек с громкостью и языком -->
+    <div id="settingsMenu" class="menu hidden">
+        <h2>⚙ Настройки</h2>
+        <div class="settings-group">
+            <label class="setting">
+                Громкость:
+                <input type="range" id="volumeSlider" min="0" max="100">
+                <span id="volumeValue">100%</span>
+            </label>
+            <label class="toggle">
+                Включить звуки
+                <input type="checkbox" id="soundToggle" checked />
+            </label>
+            <label class="setting" style="justify-content: flex-start; gap: 10px; padding: 12px;">
+                Язык:
+                <select id="langSelect">
+                    <option value="ru">Русский</option>
+                    <option value="en">English</option>
+                </select>
+            </label>
+        </div>
+        <button class="btn backBtn">Назад</button>
+    </div>
+
+    <div id="gameOver" class="menu hidden">
+        <h1>😿 Конец игры</h1>
+        <p class="menu-sub">Твой счёт: <span id="finalScore">0</span></p>
+        <div class="menu-btns">
+            <button id="restartGame" class="btn accent">Играть снова</button>
+            <button class="btn backBtn">Меню</button>
+        </div>
+    </div>
+
+    <div id="gameContainer" class="hidden">
+        <div class="ingame-controls">
+            <button id="ingameProfileBtn" class="ingame-menu-btn" title="Профиль">👤</button>
+            <button id="ingameSettingsBtn" class="ingame-menu-btn" title="Настройки">⚙</button>
+        </div>
+        <div class="topBar">
+            <div class="scoreLabel">Счёт: <span id="score">0</span></div>
+        </div>
+        <canvas id="game"></canvas>
+        <div class="bottomBar">
+            <button id="restart" class="btn accent">Новая игра</button>
+        </div>
+    </div>
+
+    <script>
+        const PRESETS = [{ cols: 8, rows: 10 }];
+        let presetIndex = 0;
+        let COLS = PRESETS[presetIndex].cols;
+        let ROWS = PRESETS[presetIndex].rows;
+
+        // Цвета блоков (те, что вы используете в игре)
+        const COLORS = ["#98fb98", "#c8a2c8", "#ffb6c1", "#ffff99", "#87ceeb", "#ffdab9"]; 
+
+        const MIN_REMOVE = 3;
+        const CELL_GAP = 4;
+        const HINT_DELAY = 15000;
+        const FALL_DURATION = 300;
+        const HINT_SMOOTH_SPEED = 0.003;
+
+        let animationStartTime = 0;
+        let isAnimating = false;
+        let boardState = [];
+        let fallData = [];
+
+        // Элементы Canvas и контекст
+        const canvas = document.getElementById('game');
+        const ctx = canvas?.getContext('2d'); 
+        let score = 0;
+        let board = [];
+        let cellSize = 48;
+        let width = canvas?.width || 0;
+        let height = canvas?.height || 0;
+        let gameOver = false;
+        let lastActionTime = performance.now();
+        let hintGroup = [];
+
+        // --- Переменные для хранения настроек и профиля ---
+        let bestScore = parseInt(localStorage.getItem('bestScore')) || 0;
+        let playerName = localStorage.getItem('playerName') || 'Игрок';
+        let isSoundEnabled = localStorage.getItem('isSoundEnabled') !== 'false';
+        let volume = parseInt(localStorage.getItem('volume')) || 100;
+        let currentLang = localStorage.getItem('lang') || 'ru';
+        let achievements = JSON.parse(localStorage.getItem('achievements') || '[]');
+        // ----------------------------------------------------
+
+        // Элементы меню
+        const mainMenu = document.getElementById('mainMenu');
+        const gameContainer = document.getElementById('gameContainer');
+        const profileMenu = document.getElementById('profileMenu');
+        const settingsMenu = document.getElementById('settingsMenu');
+        const gameOverMenu = document.getElementById('gameOver');
+
+        // Кнопки
+        const playBtn = document.getElementById('playBtn');
+        const restartBtn = document.getElementById('restart');
+        const restartGameBtn = document.getElementById('restartGame');
+        const profileBtn = document.getElementById('profileBtn'); 
+        const settingsBtn = document.getElementById('settingsBtn'); 
+        const ingameProfileBtn = document.getElementById('ingameProfileBtn');
+        const ingameSettingsBtn = document.getElementById('ingameSettingsBtn');
+        const backBtns = document.querySelectorAll('.backBtn');
+
+        // Элементы профиля и счета
+        const playerNameEl = document.getElementById('playerName');
+        const bestScoreEl = document.getElementById('bestScore');
+        const nameInput = document.getElementById('nameInput');
+        const saveNameBtn = document.getElementById('saveNameBtn');
+        const finalScoreEl = document.getElementById('finalScore');
+        const achievListEl = document.getElementById('achievList');
+
+        // Элементы настроек
+        const soundToggle = document.getElementById('soundToggle'); 
+        const backgroundMusic = document.getElementById('backgroundMusic');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const volumeValue = document.getElementById('volumeValue');
+        const langSelect = document.getElementById('langSelect');
+        
+        // --- Инициализация UI из LocalStorage ---
+        function initializeUI() {
+            if (playerNameEl) playerNameEl.textContent = playerName;
+            if (bestScoreEl) bestScoreEl.textContent = bestScore;
+            if (nameInput) nameInput.value = playerName; // Заполняем поле ввода текущим именем
+
+            if (soundToggle) soundToggle.checked = isSoundEnabled;
+            if (backgroundMusic) backgroundMusic.volume = volume / 100;
+
+            if (volumeSlider) {
+                volumeSlider.value = volume;
+                volumeValue.textContent = volume + "%";
+            }
+            if (langSelect) langSelect.value = currentLang;
+            
+            // Запуск/остановка музыки
+            if (backgroundMusic && isSoundEnabled) {
+                // Пытаемся запустить музыку
+                backgroundMusic.play().catch(e => console.log('Audio playback blocked by browser: ', e));
+            } else if (backgroundMusic) {
+                backgroundMusic.pause();
+            }
+        }
+        
+        // --- Управление UI и Меню ---
+
+        function updateAchievementList() {
+            if (!achievListEl) return;
+            achievListEl.innerHTML = '';
+            
+            // Простейший набор достижений для демонстрации
+            const allAchievs = [
+                {id: 1, name: "Новичок", req: 1000},
+                {id: 2, name: "Средний игрок", req: 5000},
+                {id: 3, name: "Мастер взрыва", req: 10000}
+            ];
+            
+            // Проверяем и добавляем новые достижения на основе лучшего счета
+            let updatedAchievs = [...achievements];
+            let newAchievementFound = false;
+
+            allAchievs.forEach(a => {
+                if (bestScore >= a.req && !updatedAchievs.includes(a.name)) {
+                    updatedAchievs.push(a.name);
+                    newAchievementFound = true;
+                }
+            });
+            
+            if (newAchievementFound) {
+                achievements = updatedAchievs;
+                localStorage.setItem('achievements', JSON.stringify(achievements));
+            }
+
+
+            if (achievements.length > 0) {
+                achievements.forEach(a => {
+                    const li = document.createElement('li');
+                    li.textContent = a;
+                    achievListEl.appendChild(li);
+                });
+            } else {
+                 const li = document.createElement('li');
+                 li.textContent = 'Пока нет достижений. Набери больше очков!';
+                 achievListEl.appendChild(li);
+            }
+        }
+        
+        // Функция для показа/скрытия меню
+        function showMenu(menu) {
+            [mainMenu, profileMenu, settingsMenu, gameOverMenu, gameContainer].forEach(el => {
+                el?.classList.remove("visible");
+                el?.classList.add("hidden");
+            });
+            
+            if (menu === gameContainer) {
+                gameContainer?.classList.remove("hidden");
+                gameContainer?.classList.add("visible");
+            } else {
+                menu?.classList.remove("hidden");
+                menu?.classList.add("visible");
+            }
+
+            // Обновление специфических меню
+            if (menu === profileMenu) {
+                updateAchievementList();
+            }
+        }
+
+        // Обработчики кнопок меню
+        if (playBtn) playBtn.onclick = () => {
+            showMenu(gameContainer);
+            startGame();
+        };
+
+        if (restartGameBtn) restartGameBtn.onclick = () => {
+            showMenu(gameContainer);
+            startGame();
+        };
+
+        const allProfileBtns = [profileBtn, ingameProfileBtn].filter(Boolean);
+        const allSettingsBtns = [settingsBtn, ingameSettingsBtn].filter(Boolean);
+
+        allProfileBtns.forEach(btn => btn.onclick = () => showMenu(profileMenu));
+        allSettingsBtns.forEach(btn => btn.onclick = () => showMenu(settingsMenu));
+
+        // Кнопки Назад
+        backBtns.forEach(b => b.onclick = () => showMenu(mainMenu));
+        if (restartBtn) restartBtn.onclick = () => startGame();
+
+        // Сохранение имени
+        if (saveNameBtn) saveNameBtn.onclick = () => {
+            playerName = nameInput?.value.trim() || 'Игрок';
+            if (playerNameEl) playerNameEl.textContent = playerName;
+            localStorage.setItem('playerName', playerName);
+            if (nameInput) nameInput.value = '';
+        };
+
+        // Обработка громкости
+        if (volumeSlider) volumeSlider.addEventListener('input', () => {
+            volume = parseInt(volumeSlider.value);
+            volumeValue.textContent = volume + "%";
+            localStorage.setItem('volume', volume);
+            if (backgroundMusic) backgroundMusic.volume = volume / 100;
+        });
+
+        // Управление звуком (вкл/выкл)
+        if (soundToggle) soundToggle.onchange = () => {
+            isSoundEnabled = soundToggle.checked;
+            localStorage.setItem('isSoundEnabled', isSoundEnabled);
+            if (backgroundMusic) {
+                if (isSoundEnabled) {
+                    backgroundMusic.volume = volume / 100;
+                    backgroundMusic.play().catch(e => console.log('Cannot play audio automatically:', e));
+                } else {
+                    backgroundMusic.pause();
+                }
+            }
+        };
+
+        // Обработка изменения языка
+        if (langSelect) langSelect.addEventListener('change', () => {
+            currentLang = langSelect.value;
+            localStorage.setItem('lang', currentLang);
+            // Тут можно добавить логику для смены языка UI, если она будет реализована
+        });
+        
+        // --- Игровая Логика ---
+
+        function startGame() {
+            initBoard();
+            score = 0;
+            updateScore();
+            gameOver = false;
+            lastActionTime = performance.now();
+            hintGroup = [];
+            isAnimating = false;
+            // Запуск основного игрового цикла
+            requestAnimationFrame(loop); 
+        }
+
+        function updateScore() {
+            const scoreEl = document.getElementById('score');
+            if (scoreEl) scoreEl.textContent = score;
+        }
+
+        function randColor() {
+            return COLORS[Math.floor(Math.random() * COLORS.length)];
+        }
+
+        function initBoard() {
+            // Генерируем поле, пока не будет хотя бы одного хода
+            do {
+                board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+                for (let r = 0; r < ROWS; r++)
+                    for (let c = 0; c < COLS; c++)
+                        board[r][c] = randColor();
+            } while (!hasMoves()); 
+
+            score = 0;
+            gameOver = false;
+            fitCanvas();
+            updateScore();
+        }
+
+        // Настройка размера Canvas (адаптивность)
+        function fitCanvas() {
+            if (!canvas) return;
+
+            // Определяем максимальный размер игрового поля
+            const container = gameContainer || document.body;
+            const maxW = container.clientWidth * 0.9;
+            const maxH = window.innerHeight * 0.75;
+            
+            const gutter = CELL_GAP;
+            
+            // Рассчитываем размер ячейки, который поместится
+            const cellW = Math.floor((maxW - (COLS - 1) * gutter) / COLS);
+            const cellH = Math.floor((maxH - (ROWS - 1) * gutter) / ROWS);
+            
+            // Выбираем меньший размер, чтобы ячейки были квадратными
+            cellSize = Math.max(20, Math.min(cellW, cellH));
+
+            // Пересчитываем фактические размеры Canvas
+            const finalW = COLS * cellSize + (COLS - 1) * gutter + 2 * gutter;
+            const finalH = ROWS * cellSize + (ROWS - 1) * gutter + 2 * gutter;
+            
+            canvas.width = finalW;
+            canvas.height = finalH;
+            width = canvas.width;
+            height = canvas.height;
+        }
+
+        // Отрисовка игрового поля
+        function draw() {
+            if (!ctx || !canvas) return; 
+            
+            ctx.clearRect(0, 0, width, height); 
+
+            // Центрирование поля на Canvas
+            const totalW = COLS * cellSize + (COLS - 1) * CELL_GAP;
+            const totalH = ROWS * cellSize + (ROWS - 1) * CELL_GAP;
+            const startX = Math.round((width - totalW) / 2);
+            const startY = Math.round((height - totalH) / 2);
+
+            const now = performance.now();
+            let animationProgress = 0;
+            let isCurrentlyAnimating = isAnimating && now < animationStartTime + FALL_DURATION;
+
+            // Завершение анимации
+            if (isCurrentlyAnimating) {
+                animationProgress = (now - animationStartTime) / FALL_DURATION;
+            } 
+            else if (isAnimating) {
+                isAnimating = false;
+                board = boardState;
+                
+                // Проверка на конец игры после завершения падения
+                if (!hasMoves()) {
+                    endGame();
+                    return; 
+                }
+                
+                lastActionTime = performance.now(); 
+            }
+
+            // Расчет мерцания для подсказки
+            let alpha = (Math.sin(now * HINT_SMOOTH_SPEED) + 1) / 2;
+            alpha = 0.4 + alpha * 0.6; // Альфа от 0.4 до 1.0
+
+
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const val = isCurrentlyAnimating ? boardState[r][c] : board[r][c];
+                    if (!val) continue;
+
+                    let yOffset = 0;
+                    // Расчет смещения для анимации падения
+                    if (isCurrentlyAnimating && fallData[r] && fallData[r][c] > 0) {
+                        const dropDistance = fallData[r][c] * (cellSize + CELL_GAP);
+                        yOffset = dropDistance * (1 - animationProgress);
+                    }
+
+                    const x = startX + c * (cellSize + CELL_GAP);
+                    const y = startY + r * (cellSize + CELL_GAP) - yOffset;
+
+                    // Отрисовка блока
+                    ctx.fillStyle = val;
+                    ctx.beginPath();
+                    ctx.roundRect(x, y, cellSize, cellSize, 6);
+                    ctx.fill();
+
+                    // Отрисовка мерцающей рамки для подсказки
+                    if (!isCurrentlyAnimating && hintGroup.length > 0 && hintGroup.some(p => p.r === r && p.c === c)) {
+                        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`; 
+                        ctx.lineWidth = 3;
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        // Обработка клика/касания
+        if (canvas) canvas.addEventListener('pointerdown', e => {
+            if (gameOver || isAnimating) return;
+            
+            // Корректировка координат клика
+            const rect = canvas.getBoundingClientRect();
+            // Учитываем масштабирование canvas относительно экрана
+            const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+            
+            // Расчет координат ячейки
+            const totalW = COLS * cellSize + (COLS - 1) * CELL_GAP;
+            const totalH = ROWS * cellSize + (ROWS - 1) * CELL_GAP;
+            const startX = Math.round((width - totalW) / 2);
+            const startY = Math.round((height - totalH) / 2);
+            
+            // Проверка, что клик попал в область поля
+            if (x < startX || x > startX + totalW || y < startY || y > startY + totalH) return;
+
+            const c = Math.floor((x - startX) / (cellSize + CELL_GAP));
+            const r = Math.floor((y - startY) / (cellSize + CELL_GAP));
+            
+            // Проверка попадания в конкретную ячейку
+            if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
+                // Учитываем, что между ячейками есть CELL_GAP
+                const cellX = startX + c * (cellSize + CELL_GAP);
+                const cellY = startY + r * (cellSize + CELL_GAP);
+                
+                if (x >= cellX && x < cellX + cellSize && y >= cellY && y < cellY + cellSize) {
+                    handleClick(r, c);
+                }
+            }
+        });
+
+        function handleClick(r, c) {
+            const color = board[r][c];
+            if (!color) return;
+            
+            // Находим группу с помощью Flood Fill
+            const group = flood(r, c, color);
+            if (group.length < MIN_REMOVE) return;
+
+            // Удаление блоков и обновление счета
+            for (const p of group) board[p.r][p.c] = null;
+            // Формула очков: N * N * 10, где N - размер группы
+            score += group.length * group.length * 10; 
+            updateScore();
+
+            // Расчет гравитации и новых блоков
+            const result = calculateGravity();
+            fallData = result.fallData;
+            boardState = result.newBoard;
+            
+            // Запуск анимации
+            animationStartTime = performance.now();
+            isAnimating = true;
+
+            lastActionTime = performance.now();
+            hintGroup = [];
+        }
+
+        // Алгоритм "Flood Fill" для поиска соседних одинаковых блоков
+        function flood(sr, sc, color) {
+            const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+            const stack = [{ r: sr, c: sc }];
+            const res = [];
+            
+            while (stack.length) {
+                const p = stack.pop();
+                
+                if (p.r < 0 || p.r >= ROWS || p.c < 0 || p.c >= COLS) continue;
+                if (visited[p.r][p.c]) continue;
+                visited[p.r][p.c] = true;
+                
+                if (board[p.r][p.c] !== color) continue;
+                
+                res.push(p);
+                
+                // Добавление соседей в стек
+                stack.push({ r: p.r + 1, c: p.c });
+                stack.push({ r: p.r - 1, c: p.c });
+                stack.push({ r: p.r, c: p.c + 1 });
+                stack.push({ r: p.r, c: p.c - 1 });
+            }
+            return res;
+        }
+
+        // Расчет падения блоков и генерация новых
+        function calculateGravity() {
+            const newBoard = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+            const fallData = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+
+            for (let c = 0; c < COLS; c++) {
+                const originalCol = board.map((row, r) => ({ color: row[c], r }));
+                
+                // 1. Отфильтровываем существующие блоки
+                const filteredBlocks = originalCol.filter(item => item.color !== null);
+
+                // 2. Создаем новые блоки для заполнения пустот
+                const newBlocksNeeded = ROWS - filteredBlocks.length;
+                const newCol = Array.from({ length: newBlocksNeeded }, () => ({ color: randColor(), r: -1 })); 
+                
+                // 3. Формируем финальную колонку (новые блоки сверху, старые снизу)
+                const finalColData = [...newCol, ...filteredBlocks];
+
+                // 4. Заполняем newBoard и рассчитываем fallData
+                for (let r = 0; r < ROWS; r++) {
+                    const item = finalColData[r];
+                    newBoard[r][c] = item.color;
+
+                    if (item.r === -1) {
+                        // Новый блок: падает с позиции ROWS выше до текущей строки 'r'
+                        fallData[r][c] = ROWS; 
+                    } else {
+                        // Старый блок: падает с item.r до текущей строки 'r'
+                        fallData[r][c] = r - item.r;
+                    }
+                }
+            }
+
+            return { newBoard, fallData };
+        }
+
+        // Проверка наличия возможных ходов
+        function hasMoves() {
+            return findHint().length >= MIN_REMOVE;
+        }
+
+        function endGame() {
+            gameOver = true;
+            
+            // Обновление лучшего счета
+            if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem('bestScore', bestScore);
+                if (bestScoreEl) bestScoreEl.textContent = bestScore;
+            }
+            
+            updateAchievementList(); // Обновляем достижения, если они появились
+            
+            if (finalScoreEl) finalScoreEl.textContent = score;
+            showMenu(gameOverMenu);
+        }
+
+        // Поиск первого возможного хода (для подсказки и проверки конца игры)
+        function findHint() {
+            // Создаем временную копию доски для проверки, чтобы не пересчитывать flood для каждого блока
+            const tempBoard = board.map(row => [...row]);
+            
+            for (let r = 0; r < ROWS; r++)
+                for (let c = 0; c < COLS; c++) {
+                    const color = tempBoard[r][c];
+                    if (!color) continue;
+                    
+                    // Используем временный flood fill (без изменения доски)
+                    const group = flood(r, c, color); 
+                    if (group.length >= MIN_REMOVE) return group;
+
+                    // Помечаем все найденные блоки как "проверенные" для данного цвета, 
+                    // чтобы не проверять их снова в этом цикле
+                    for(const p of group) {
+                        tempBoard[p.r][p.c] = null;
+                    }
+                }
+            return [];
+        }
+
+
+        // Основной игровой цикл
+        function loop() {
+            draw();
+            
+            const now = performance.now();
+            
+            // Проверка времени для показа подсказки
+            if (!isAnimating && now - lastActionTime > HINT_DELAY && !hintGroup.length && !gameOver) {
+                hintGroup = findHint();
+            }
+            
+            // Продолжение цикла, если игра не окончена
+            if (!gameOver || isAnimating) {
+                  requestAnimationFrame(loop);
+            }
+        }
+
+        // Инициализация при запуске
+        (function boot() {
+            initializeUI(); // Загружаем настройки
+            fitCanvas(); 
+            
+            // Показываем главное меню.
+            showMenu(mainMenu);
+
+            // Настройка обработчика изменения размера окна для адаптивности
+            window.addEventListener('resize', fitCanvas);
+        })();
+    </script>
+</body>
+</html>
